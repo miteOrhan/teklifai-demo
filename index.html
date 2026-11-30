@@ -3,16 +3,568 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Teklif AI — Demo</title>
-<meta name="robots" content="noindex" />
-<script>
-  location.replace('rundemo.html' + location.search + location.hash);
-</script>
-<noscript><meta http-equiv="refresh" content="0; url=rundemo.html" /></noscript>
+<title>Teklif AI — Sunum</title>
+<style>
+  :root{
+    --ink:#0b1b29;
+    --muted:#5b6b7a;
+    --paper:#f5f8fb;
+    --card:#ffffff;
+    --line:#dbe5ee;
+    --navy:#07131f;
+    --navy2:#0c2133;
+    --teal:#00bda5;
+    --blue:#2f80ed;
+    --amber:#ffb020;
+    --coral:#ff6b5a;
+    --violet:#8b5cf6;
+    --radius:24px;
+    --shadow:0 18px 45px rgba(7,19,31,.10);
+    --font:"Segoe UI",Inter,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#0a1118;color:var(--ink);font-family:var(--font)}
+  body{overflow:hidden}
+  .deck{position:fixed;inset:0;display:grid;place-items:center;background:
+    radial-gradient(1200px 600px at 15% -10%,rgba(0,189,165,.20),transparent 60%),
+    radial-gradient(900px 500px at 100% 100%,rgba(47,128,237,.18),transparent 60%),
+    #0a1118;}
+  .slide{
+    width:1280px;height:720px;background:var(--paper);border-radius:0;position:absolute;
+    overflow:hidden;display:none;box-shadow:0 30px 90px rgba(0,0,0,.35);
+    transform-origin:top left;
+  }
+  .slide.active{display:block}
+  .slide.dark{background:
+    radial-gradient(900px 500px at 90% 0%,rgba(0,189,165,.20),transparent 55%),
+    radial-gradient(700px 500px at 0% 100%,rgba(47,128,237,.22),transparent 55%),
+    var(--navy);color:#eff8fb}
+  .slide.dark .muted{color:#a9bfcd}
+  .slide.dark .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
+  .slide.dark .line{background:rgba(255,255,255,.14)}
+  .topbar{position:absolute;left:58px;right:58px;top:34px;display:flex;align-items:center;justify-content:space-between;z-index:4}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.02em;font-size:15px}
+  .brandmark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;font-size:14px;box-shadow:0 6px 16px rgba(0,189,165,.28)}
+  .slide-no{font-size:12px;color:var(--muted);letter-spacing:.14em}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--teal)}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:64px;line-height:1.02;letter-spacing:-.045em;font-weight:850}
+  h2{font-size:42px;line-height:1.08;letter-spacing:-.035em;font-weight:820}
+  h3{font-size:19px;line-height:1.2;letter-spacing:-.015em;font-weight:800}
+  p{font-size:18px;line-height:1.5;color:var(--muted)}
+  .lead{font-size:21px;line-height:1.45;color:#415363;max-width:780px}
+  .dark .lead{color:#cfe2ea}
+  .content{position:absolute;left:58px;right:58px;top:96px;bottom:54px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .card.flat{box-shadow:none}
+  .card .num{font-size:12px;font-weight:900;letter-spacing:.16em;color:var(--teal);margin-bottom:14px}
+  .card p{font-size:16px;margin-top:9px;line-height:1.45}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:#324657;white-space:nowrap}
+  .dark .pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#dff3f8}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+  .accent{color:var(--teal)}
+  .muted{color:var(--muted)}
+  .small{font-size:13px;line-height:1.4}
+  .tiny{font-size:11px;line-height:1.35}
+  .cover{display:flex;flex-direction:column;justify-content:center;padding:86px 82px}
+  .cover h1{font-size:72px;max-width:980px;margin-top:22px}
+  .cover h1 span{color:var(--teal)}
+  .cover .lead{margin-top:22px;max-width:760px}
+  .cover .pills{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}
+  .meta{position:absolute;left:82px;right:82px;bottom:44px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font-size:13px;color:#9fb5c4}
+  .orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.9}
+  .orb.a{width:420px;height:420px;right:-80px;top:-120px;background:radial-gradient(circle at 30% 30%,rgba(0,189,165,.42),rgba(0,189,165,0) 68%)}
+  .orb.b{width:520px;height:520px;right:160px;bottom:-260px;background:radial-gradient(circle at 40% 40%,rgba(47,128,237,.34),rgba(47,128,237,0) 70%)}
+  .gridlines{position:absolute;inset:0;opacity:.16;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(90deg,transparent,black 45%,black 60%,transparent)}
+  .step{position:relative;padding-top:14px}
+  .step .bubble{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#e8fbf7;color:#008f7c;font-weight:900;font-size:16px;margin-bottom:14px;border:1px solid #bcefe5}
+  .step h3{font-size:17px}
+  .step p{font-size:14px;margin-top:6px}
+  .arrowline{display:flex;align-items:center;gap:10px;margin:18px 0 28px}
+  .arrowline .line{height:2px;flex:1;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:2px}
+  .arrowline .label{font-size:12px;font-weight:800;letter-spacing:.08em;color:#456070;white-space:nowrap}
+  .quote{font-size:24px;line-height:1.32;letter-spacing:-.025em;font-weight:780;color:#183348;max-width:980px}
+  .dark .quote{color:#e9f7fb}
+  .stat{font-size:44px;line-height:1;font-weight:900;letter-spacing:-.045em}
+  .stat small{font-size:13px;letter-spacing:0;font-weight:700;color:var(--muted);display:block;margin-top:8px;line-height:1.3}
+  .bar{height:10px;border-radius:99px;background:#e5edf4;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--blue))}
+  .chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{font-size:12px;font-weight:800;padding:6px 10px;border-radius:8px;background:#eef4f9;color:#39556a}
+  .chip.teal{background:#dcfbf4;color:#007c6c}
+  .chip.amber{background:#fff3d6;color:#8a5a00}
+  .chip.coral{background:#ffe7e3;color:#9a2d20}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+  .sourcebox{background:#0d1d2a;color:#d9f2f7;border-radius:18px;padding:22px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.7;overflow:hidden}
+  .sourcebox .teal{color:#61f2d8}
+  .sourcebox .amber{color:#ffd166}
+  .sourcebox .dim{color:#7e9aaa}
+  .trace{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .trace:last-child{border-bottom:0}
+  .trace .k{width:86px;font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--teal)}
+  .trace .v{font-size:14px;font-weight:650;color:#263d4f}
+  .trace .ref{margin-left:auto;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#6b8090;white-space:nowrap}
+  .layer{display:flex;align-items:center;gap:16px;padding:13px 18px;border-radius:14px;border:1px solid var(--line);background:#fff;margin-bottom:10px}
+  .layer .tag{width:120px;font-size:10px;letter-spacing:.13em;font-weight:900;color:#7b8e9d}
+  .layer strong{font-size:15px}
+  .layer .desc{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;max-width:480px}
+  .dotgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .dotgrid span{height:58px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:13px;color:#385267;box-shadow:0 6px 14px rgba(7,19,31,.04)}
+  .dotgrid span.hot{background:linear-gradient(135deg,#0b8f7d,#2f80ed);color:#fff;border:0}
+  .timeline{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  .timeline:before{content:"";position:absolute;left:3%;right:3%;top:28px;height:2px;background:linear-gradient(90deg,var(--teal),var(--blue),var(--violet));opacity:.45}
+  .phase{position:relative;padding-top:58px}
+  .phase:before{content:"";position:absolute;top:18px;left:8px;width:20px;height:20px;border-radius:50%;background:var(--teal);border:5px solid #e6fbf7;box-shadow:0 0 0 6px #f5f8fb}
+  .phase h3{font-size:17px}
+  .phase p{font-size:14px}
+  .footer-note{position:absolute;left:58px;right:58px;bottom:28px;display:flex;justify-content:space-between;gap:20px;font-size:11px;color:#7c8f9d;letter-spacing:.02em;padding-right:330px}
+  .dark .footer-note{color:#8ca8b7}
+  .two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:start}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .big-quote{font-size:33px;line-height:1.2;letter-spacing:-.04em;font-weight:850;color:#143146}
+  .dark .big-quote{color:#effcff}
+  .hr{height:1px;background:var(--line);margin:22px 0}
+  .list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+  .list li{display:flex;gap:11px;align-items:flex-start;font-size:15px;line-height:1.4;color:#314b5d}
+  .list li .b{width:20px;height:20px;border-radius:7px;background:#e0fbf5;color:#008f7c;display:grid;place-items:center;font-size:11px;font-weight:900;flex:0 0 20px;margin-top:1px}
+  .dark .list li{color:#d7eaf1}
+  .dark .list li .b{background:rgba(0,189,165,.18);color:#66f3db}
+  .code-badge{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f0f5f9;color:#36566b;border:1px solid #dce8f0;border-radius:8px;padding:4px 8px;white-space:nowrap}
+  .screen{background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+  .screen .chrome{height:34px;background:#eef4f8;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 14px}
+  .screen .chrome i{width:8px;height:8px;border-radius:50%;background:#c8d7e1;display:block}
+  .screen .chrome i:nth-child(2){background:#dbe6ee}.screen .chrome i:nth-child(3){background:#e9f0f5}
+  .screen .body{padding:20px}
+  .mini-title{font-size:12px;font-weight:900;letter-spacing:.06em;color:#7f93a2;text-transform:uppercase}
+  .mini-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #edf3f7;font-size:13px}
+  .mini-row:last-child{border-bottom:0}
+  .mini-row .val{font-weight:800;color:#0b6f62}
+  .mini-row .warn{font-weight:800;color:#9a5b00;background:#fff4dc;padding:3px 8px;border-radius:7px;font-size:10px}
+  .mini-tag{font-size:10px;font-weight:900;letter-spacing:.08em;padding:4px 7px;border-radius:6px;background:#e0fbf5;color:#008f7c;white-space:nowrap}
+  .progress{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08);z-index:20}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .2s ease}
+  .controls{position:fixed;right:18px;bottom:14px;display:flex;gap:7px;z-index:21;color:#dbeaf0;font-size:12px}
+  .controls button{border:1px solid rgba(255,255,255,.18);background:rgba(7,19,31,.6);color:#dbeaf0;border-radius:8px;padding:6px 9px;cursor:pointer}
+  .controls button:hover{background:rgba(0,189,165,.18)}
+  .controls a{border:1px solid rgba(255,255,255,.18);background:rgba(7,19,31,.6);color:#dbeaf0;border-radius:8px;padding:6px 9px;text-decoration:none;font-weight:600}
+  .controls a:hover{background:rgba(0,189,165,.18)}
+  .controls a.cta{background:var(--teal);border-color:var(--teal);color:#04211d;font-weight:800}
+  .controls a.cta:hover{background:#00d9bd;border-color:#00d9bd}
+  .demo-btn{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:12px 20px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--blue));color:#041b1a;font-weight:900;text-decoration:none;font-size:15px}
+  .demo-btn:hover{filter:brightness(1.08)}
+  .notes{position:fixed;left:50%;bottom:42px;transform:translateX(-50%);width:min(980px,92vw);max-height:38vh;overflow:auto;background:rgba(7,19,31,.94);color:#dff3f8;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:18px 20px;font-size:14px;line-height:1.55;display:none;z-index:30;box-shadow:0 20px 60px rgba(0,0,0,.35);white-space:pre-line}
+  .notes.show{display:block}
+  @media print{
+    @page{size:13.333in 7.5in;margin:0}
+    html,body{background:#fff;overflow:visible}
+    .deck{position:static;display:block;background:#fff}
+    .slide{display:block!important;position:relative;width:1280px;height:720px;page-break-after:always;break-after:page;box-shadow:none;border-radius:0;transform:none!important;left:0!important;top:0!important}
+    .slide:last-child{page-break-after:auto}
+    .progress,.controls,.notes{display:none!important}
+    .footer-note{padding-right:0}
+  }
+</style>
 </head>
 <body>
-  <p style="font-family:'Segoe UI',system-ui,sans-serif;padding:24px">
-    <a href="rundemo.html">Teklif AI demo → rundemo.html</a>
-  </p>
+<div class="deck">
+  <section class="slide dark active" data-notes="Açılış: “Bir teklifi hazırlarken en çok hangi adımda zaman kaybediyorsunuz?” diye sorun. Tek cümlelik tez: Teklif AI, belgedeki bilgiyi bulmuyor; anlamını çıkarıyor ve her değeri kaynağına bağlıyor. 10-12 dakikalık sunum; son 2 dakika demo/Q&A.">
+    <div class="gridlines"></div><div class="orb a"></div><div class="orb b"></div>
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">01 / 16</div></div>
+    <div class="cover">
+      <div class="kicker">Teknik teklif operasyonu, yeniden düşünüldü</div>
+      <h1>Belgeden teklife,<br><span>kaynakta kalan her değer.</span></h1>
+      <p class="lead">Excel, PDF, Word, e-posta ve taranmış belgeleri okuyan; Q/H’yi çıkaran; katalogla eşleştiren ve denetlenebilir teklif üreten <strong>masaüstü uygulama</strong>. Veriler bilgisayarda kalır.</p>
+      <div class="pills">
+        <span class="pill"><span class="dot"></span> Kaynak izlenebilir</span>
+        <span class="pill"><span class="dot"></span> AI destekli, deterministik doğrulamalı</span>
+        <span class="pill"><span class="dot"></span> Windows masaüstü</span>
+      </div>
+    </div>
+    <div class="meta"><span>Teklif AI · 1.0.31</span><span>Java 25 · Spring Boot · React · Tauri · DeepSeek V4.1 Flash</span></div>
+  </section>
+
+  <section class="slide" data-notes="Sorun sunumu: Üç kartı tek tek anlatmayın; ortak paydayı vurgulayın: bilgi var, ama dağınık ve her belgede farklı biçimde. Bu yüzden “daha çok Excel okumak” çözüm değil; anlam ve kanıt katmanı gerekiyor.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">02 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Neden zor?</div>
+      <h2 style="margin-top:10px;max-width:920px">Teklif sürecindeki asıl maliyet, veri yokluğu değil; <span class="accent">aynı bilginin her belgede farklı yerde olması.</span></h2>
+      <div class="grid g3" style="margin-top:30px">
+        <div class="card"><div class="num">01 · BELGE</div><h3>Her müşteri farklı</h3><p>Excel, PDF, Word, e-posta, taranmış form. Başlıklar, sütun sıraları ve birimler aynı değil.</p><div class="chiprow"><span class="chip">XLSX</span><span class="chip">PDF</span><span class="chip">DOCX</span><span class="chip">EML</span><span class="chip">OCR</span></div></div>
+        <div class="card"><div class="num">02 · BİLGİ</div><h3>Q/H dağınık</h3><p>Debi bir sütunda, basınç başka bir hücrede, pompa sayısı bir açıklama cümlesinde olabiliyor.</p><div class="chiprow"><span class="chip teal">Q</span><span class="chip teal">H</span><span class="chip amber">adet</span><span class="chip">toplam</span></div></div>
+        <div class="card"><div class="num">03 · SONUÇ</div><h3>Hata pahalı</h3><p>Yanlış pompa, yanlış fiyat ve tekrar eden manuel kontrol. Güvenilirlik kişiye bağlı kalıyor.</p><div class="chiprow"><span class="chip coral">manuel kontrol</span><span class="chip coral">belirsizlik</span></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="quote">“Daha hızlı okumak yetmez; okuduğunu <span class="accent">kanıtlayabilmek</span> gerekir.”</div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / problem</span><span>Otomasyon değil, güvenilir otomasyon</span></div>
+  </section>
+
+  <section class="slide" data-notes="Hedef slide’ı kısa tutun. Üç kelimeyi tahtaya yazıyormuş gibi söyleyin: Anla, Doğrula, Teklif oluştur. Bu üçü tüm mimarinin omurgası.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">03 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Ürün tezi</div>
+      <h2 style="margin-top:10px">Üç kelimede Teklif AI</h2>
+      <div class="grid g3" style="margin-top:34px">
+        <div class="card" style="padding:30px"><div class="step"><div class="bubble">01</div><h3 style="font-size:23px">Anla</h3><p>Başlık ezberi yok. Sütun rolü; birim, değer şekli, konum ve bölüm bağlamından çıkar.</p></div><div class="chiprow"><span class="chip teal">layout</span><span class="chip teal">section</span><span class="chip teal">tümevarım</span></div></div>
+        <div class="card" style="padding:30px"><div class="step"><div class="bubble" style="background:#e9f2ff;color:#1c66c9;border-color:#c9dcf7">02</div><h3 style="font-size:23px">Doğrula</h3><p>Her değer bir hücreye, bloğa veya satıra bağlı. AI’nın önerisi kaynakta yoksa kabul edilmez.</p></div><div class="chiprow"><span class="chip">sourceReference</span><span class="chip">EXACT_SOURCE</span><span class="chip">manuel review</span></div></div>
+        <div class="card" style="padding:30px"><div class="step"><div class="bubble" style="background:#fff3d9;color:#8f5c00;border-color:#f7dfad">03</div><h3 style="font-size:23px">Teklif oluştur</h3><p>Katalog, fiyat, aday ve Excel çıktısı. Fiyat yalnızca katalogdan; P/N yalnızca güvenilir kaynaktan.</p></div><div class="chiprow"><span class="chip amber">10.259 ürün</span><span class="chip amber">3 aday</span><span class="chip amber">Excel</span></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="two-col"><div class="big-quote">“AI hız verir; deterministik katman güven verir.”</div><p class="lead" style="margin:0">Bu yüzden model tek başına karar vermiyor. AI yorumluyor, yerel motor doğruluyor, kullanıcı onaylıyor.</p></div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / ürün tezi</span><span>Anla · Doğrula · Teklif oluştur</span></div>
+  </section>
+
+  <section class="slide" data-notes="Akışı bir kez gösterin, sonra her adımı tek tek açmayın; sonraki slaytlar zaten detaylandırıyor. Vurgu: aynı kaynak referansı zincirin her adımında taşınır.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">04 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Uçtan uca akış</div>
+      <h2 style="margin-top:10px">Belge girer, <span class="accent">denetlenebilir teklif</span> çıkar.</h2>
+      <div class="arrowline" style="margin-top:34px"><span class="label">KAYNAK</span><span class="line"></span><span class="label">ANLAMA</span><span class="line"></span><span class="label">KANIT</span><span class="line"></span><span class="label">EŞLEŞTİRME</span><span class="line"></span><span class="label">TEKLİF</span></div>
+      <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:13px">
+        <div class="card flat" style="padding:18px"><div class="step"><div class="bubble">1</div><h3>Belge</h3><p>Excel, PDF, Word, CSV, e-posta, görsel.</p></div></div>
+        <div class="card flat" style="padding:18px"><div class="step"><div class="bubble" style="background:#e9f2ff;color:#1c66c9;border-color:#c9dcf7">2</div><h3>Oku & anla</h3><p>Satır, sütun, bölüm, Q/H ve miktar.</p></div></div>
+        <div class="card flat" style="padding:18px"><div class="step"><div class="bubble" style="background:#fff3d9;color:#8f5c00;border-color:#f7dfad">3</div><h3>Kanıtla</h3><p>Her alan kaynak referansıyla eşleşir.</p></div></div>
+        <div class="card flat" style="padding:18px"><div class="step"><div class="bubble" style="background:#f0e9ff;color:#6d3fc4;border-color:#ddccfb">4</div><h3>Eşleştir</h3><p>Kapsam, aile, katalog ve geçmiş.</p></div></div>
+        <div class="card flat" style="padding:18px"><div class="step"><div class="bubble" style="background:#fff1ee;color:#b43a28;border-color:#f7cfc7">5</div><h3>Teklif</h3><p>Onay, fiyat, Excel çıktısı.</p></div></div>
+      </div>
+      <div class="two-col" style="margin-top:26px">
+        <div class="screen"><div class="chrome"><i></i><i></i><i></i></div><div class="body"><div class="mini-title">Tek kaynak, çok format</div><div class="mini-row"><span>Müşteri BOQ</span><span class="mini-tag">XLSX</span></div><div class="mini-row"><span>Teknik şartname</span><span class="mini-tag">PDF</span></div><div class="mini-row"><span>E-posta eki</span><span class="mini-tag">EML</span></div><div class="mini-row"><span>Taranmış form</span><span class="mini-tag">OCR</span></div></div></div>
+        <div class="card" style="margin:0;background:linear-gradient(135deg,#0b8f7d,#2f80ed);color:#fff;border:0"><div class="num" style="color:#bff9ee">TASARIM İLKESİ</div><h3 style="font-size:23px;color:#fff">Aynı kanıt, aynı referans, aynı çıktı.</h3><p style="color:#dff7ff">Format değişse de değerin izi kaybolmaz. Kullanıcı her satırda “nereden geldi?” sorusunun cevabını görür.</p></div>
+      </div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / akış</span><span>Kaynak → anlam → kanıt → teklif</span></div>
+  </section>
+
+  <section class="slide" data-notes="Ürünü tarif ederken ekranlara boğulmayın. Dört kartı bir hikâye gibi anlatın: dosyayı bırakıyorsunuz, satırlar çıkıyor, adayları görüyorsunuz, Excel’i indiriyorsunuz. Demo varsa burada 2 dakika uygulamaya geçin; yoksa kartlar üzerinden anlatın.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">05 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Ürün deneyimi</div>
+      <h2 style="margin-top:10px">Dört adım, tek ekran.</h2>
+      <div class="grid g4" style="margin-top:28px">
+        <div class="screen"><div class="chrome"><i></i><i></i><i></i></div><div class="body"><div class="mini-title">1 · Yükle</div><div style="border:2px dashed #b9d9df;border-radius:16px;padding:24px 12px;text-align:center;margin-top:12px;background:#f1fbf9"><div style="font-size:32px;color:#008f7c">↑</div><strong style="display:block;margin-top:6px;font-size:14px">Dosyayı bırak</strong><span class="tiny muted">XLSX · PDF · DOCX · CSV · EML · JPG</span></div></div></div>
+        <div class="screen"><div class="chrome"><i></i><i></i><i></i></div><div class="body"><div class="mini-title">2 · İncele</div><div class="mini-row"><span>Dalgıç drenaj ünitesi</span><span class="val">2 adet</span></div><div class="mini-row"><span>Q / H</span><span class="val">15 m³/h · 18 m</span></div><div class="mini-row"><span>Kaynak</span><span class="mini-tag">PDF p1 · blok 15</span></div><div class="mini-row"><span>Durum</span><span class="warn">kontrol et</span></div></div></div>
+        <div class="screen"><div class="chrome"><i></i><i></i><i></i></div><div class="body"><div class="mini-title">3 · Adaylar</div><div style="border:1px solid #dce8f0;border-radius:14px;padding:13px;margin-top:12px;background:#fbfdff"><div style="display:flex;justify-content:space-between;gap:8px"><strong style="font-size:13px">MAGNA3 40-120 F</strong><span class="mini-tag">katalog</span></div><p class="tiny" style="margin-top:6px">Q/H aralığı · pompa ailesi · stok/fiyat kontrolü</p><div class="bar" style="margin-top:10px"><i style="width:88%"></i></div></div><div class="mini-row" style="margin-top:8px"><span>En fazla 3 aday</span><span class="val">onaylı</span></div></div></div>
+        <div class="screen"><div class="chrome"><i></i><i></i><i></i></div><div class="body"><div class="mini-title">4 · Çıktı</div><div style="display:grid;place-items:center;height:150px;margin-top:6px"><div style="width:86px;height:106px;border:2px solid #cfe1ea;border-radius:12px;background:#f1fbf9;display:grid;place-items:center;color:#008f7c;font-weight:900;font-size:22px">XLSX</div></div><div class="mini-row"><span>Onaysız satır</span><span class="warn">çıktıya girmez</span></div><div class="mini-row"><span>Fiyat</span><span class="val">katalogdan</span></div></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="quote" style="font-size:21px">“Kullanıcı belgeyi okumak zorunda kalmıyor; <span class="accent">karar veriyor.</span>”</div>
+      <div><a class="demo-btn" href="rundemo.html">Demoyu aç →</a></div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / deneyim</span><span>Yükle → İncele → Aday → Çıktı</span></div>
+  </section>
+
+  <section class="slide" data-notes="Bu slayt, “neden sadece ChatGPT değil?” sorusunun cevabı. Üç sütunu kıyaslayın; hibrit sütununu parmakla işaret edin. AI’nın değerini inkâr etmeyin; tek başına yeterli olmadığını gösterin.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">06 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Neden hibrit?</div>
+      <h2 style="margin-top:10px">Ne sadece AI, ne sadece kural.</h2>
+      <div class="grid g3" style="margin-top:28px">
+        <div class="card flat" style="padding:24px"><div class="num">SADECE AI</div><h3>Esnek ama kanıt zayıf</h3><div class="list" style="margin-top:16px"><li><span class="b">✓</span> Yeni ifadeleri anlar</li><li><span class="b" style="background:#ffe7e3;color:#b43a28">!</span> Aynı belgede değişken sonuç</li><li><span class="b" style="background:#ffe7e3;color:#b43a28">!</span> Kaynak doğrulaması zayıf</li><li><span class="b" style="background:#ffe7e3;color:#b43a28">!</span> Fiyat/P/N için riskli</li></div></div>
+        <div class="card flat" style="padding:24px"><div class="num">SADECE KURAL</div><h3>Güvenli ama dar</h3><div class="list" style="margin-top:16px"><li><span class="b">✓</span> Deterministik ve test edilebilir</li><li><span class="b" style="background:#ffe7e3;color:#b43a28">!</span> Yeni başlıkta kırılır</li><li><span class="b" style="background:#ffe7e3;color:#b43a28">!</span> Doğal dili anlamaz</li><li><span class="b" style="background:#ffe7e3;color:#b43a28">!</span> Bakım maliyeti büyür</li></div></div>
+        <div class="card" style="padding:24px;border:0;background:linear-gradient(160deg,#0b8f7d,#2f80ed);color:#fff;box-shadow:0 24px 50px rgba(0,120,160,.28)"><div class="num" style="color:#bff9ee">HİBRİT · TEKLİF AI</div><h3 style="color:#fff">Esnek + denetlenebilir</h3><div class="list" style="margin-top:16px"><li style="color:#e8fbff"><span class="b" style="background:rgba(255,255,255,.2);color:#fff">✓</span> AI bağlamı yorumlar</li><li style="color:#e8fbff"><span class="b" style="background:rgba(255,255,255,.2);color:#fff">✓</span> Yerel motor doğrular</li><li style="color:#e8fbff"><span class="b" style="background:rgba(255,255,255,.2);color:#fff">✓</span> Her değer kaynak referanslı</li><li style="color:#e8fbff"><span class="b" style="background:rgba(255,255,255,.2);color:#fff">✓</span> Belirsizse manuel inceleme</li></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="two-col"><div class="big-quote">“Model değişse bile kaynak doğrulaması değişmez.”</div><p class="lead" style="margin:0">AI sağlayıcısı opsiyonel. Deterministik yol her zaman çalışır; AI açıksa hız ve kapsam artar, ama kalite kapısı aynı kalır.</p></div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / yaklaşım</span><span>AI yorumlar · deterministik doğrular</span></div>
+  </section>
+
+  <section class="slide" data-notes="Teknik dinleyici için en önemli slayt. Soldaki kaynak metni gösterip sağdaki çıktıyı okutun. “Bakın burada başlık yok; yine de Q/H çıktı” vurgusu yapın. Renk kodları: teal = Q/H, amber = miktar/kaynak.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">07 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Doküman anlama</div>
+      <h2 style="margin-top:10px">Başlık bilinmese de <span class="accent">anlam</span> çıkar.</h2>
+      <div class="two-col" style="margin-top:24px">
+        <div>
+          <div class="mini-title" style="margin-bottom:9px">Kaynak · PDF sayfa 1</div>
+          <div class="sourcebox">
+            <div><span class="dim">1</span> <span class="teal">ISITMA DEVRESİ / BLOK C</span></div>
+            <div><span class="dim">Tag</span> | <span class="dim">Miktar</span> | <span class="dim">Kapasite notu</span> | <span class="dim">Basınç</span></div>
+            <div><span class="amber">HC-C-01 / 02 / 03</span> | <span class="amber">3</span> | Her pompa <span class="teal">32 m³/h</span> | <span class="teal">26 mSS</span></div>
+            <div class="dim" style="margin-top:16px"># başlık sözlükte yok · sütun sırası bilinmiyor</div>
+            <div class="dim"># yine de satır, bölüm ve birim birlikte okunuyor</div>
+          </div>
+          <div class="chiprow"><span class="chip teal">layout</span><span class="chip teal">section</span><span class="chip teal">columnHints</span><span class="chip">indüksiyon</span></div>
+        </div>
+        <div>
+          <div class="mini-title" style="margin-bottom:9px">Çıktı · kaynak izli satır</div>
+          <div class="card" style="padding:22px">
+            <div style="font-size:12px;font-weight:900;letter-spacing:.1em;color:#7d93a2">TEKLİF SATIRI</div>
+            <h3 style="font-size:18px;margin-top:8px">1 ISITMA DEVRESİ / BLOK C · HC-C-01 / 02 / 03</h3>
+            <div class="grid g3" style="margin-top:16px;gap:10px">
+              <div style="background:#e9fbf7;border-radius:12px;padding:12px"><div class="tiny muted">DEBİ</div><div style="font-size:22px;font-weight:900;color:#007c6c">32 <span style="font-size:12px">m³/h</span></div></div>
+              <div style="background:#e9fbf7;border-radius:12px;padding:12px"><div class="tiny muted">BASINÇ</div><div style="font-size:22px;font-weight:900;color:#007c6c">26 <span style="font-size:12px">mSS</span></div></div>
+              <div style="background:#fff6e3;border-radius:12px;padding:12px"><div class="tiny muted">MİKTAR</div><div style="font-size:22px;font-weight:900;color:#8a5a00">3 <span style="font-size:12px">adet</span></div></div>
+            </div>
+            <div class="trace" style="margin-top:12px"><div class="k">KAYNAK</div><div class="v">PDF s.1 / blok 9</div><div class="ref">EXACT_BBOX</div></div>
+            <div class="trace"><div class="k">GÜVEN</div><div class="v">Sütun profili + bölüm bağlamı</div><div class="ref">review</div></div>
+            <div class="trace"><div class="k">KURAL</div><div class="v">“Her pompa” = pompa başına Q</div><div class="ref">32 · 3</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / anlama</span><span>Örnek gerçek formatlardan türetilmiştir</span></div>
+  </section>
+
+  <section class="slide" data-notes="Tümevarımı “belge kendi sözlüğünü kuruyor” diye anlatın. Örnek tablodaki 3 satırı gösterin: ilk iki satır şemayı öğretir, üçüncü satırdaki çıplak sayılar bu şemayla anlam kazanır. Sonra “belirsizse durur” cümlesini özellikle söyleyin.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">08 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Belge içi tümevarım</div>
+      <h2 style="margin-top:10px">Belge, kendi sözlüğünü kurar.</h2>
+      <div class="two-col" style="margin-top:24px">
+        <div>
+          <div class="screen"><div class="chrome"><i></i><i></i><i></i></div><div class="body">
+            <div class="mini-title">Aynı tablo · üç satır</div>
+            <div class="mini-row"><span>Satır 1</span><span class="val">32 m³/h</span><span class="val">26 mSS</span><span class="val">3</span></div>
+            <div class="mini-row"><span>Satır 2</span><span class="val">9 l/s</span><span class="val">30 mSS</span><span class="val">1</span></div>
+            <div class="mini-row" style="background:#fff8e8;border-radius:8px;padding-left:8px;padding-right:8px"><span>Satır 3</span><span class="val" style="color:#8a5a00">15</span><span class="val" style="color:#8a5a00">18</span><span class="val" style="color:#8a5a00">2</span></div>
+            <div class="tiny muted" style="margin-top:8px">Satır 3’te birim yok; şema satır 1–2’den çıkarıldı.</div>
+          </div></div>
+          <div class="sourcebox" style="margin-top:14px;font-size:12px">
+            <div><span class="teal">FLOW</span>   ← m³/h, l/s yoğunluğu</div>
+            <div><span class="teal">HEAD</span>   ← mSS, bar, metre</div>
+            <div><span class="amber">QUANTITY</span> ← küçük tam sayı</div>
+            <div class="dim">toplam 30 / 2 pompa → 15</div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="padding:24px"><div class="num">KARAR AKIŞI</div><div class="list"><li><span class="b">1</span> Tekrarlı değerleri topla</li><li><span class="b">2</span> Sütun profili çıkar</li><li><span class="b">3</span> Şema hipotezi kur</li><li><span class="b">4</span> Eksik satıra uygula</li><li><span class="b" style="background:#ffe7e3;color:#b43a28">!</span> Çelişki varsa dur</li></div></div>
+          <div class="card" style="margin-top:14px;background:#0b1b29;color:#e9f8fb;border:0"><div class="num" style="color:#61f2d8">GÜVENLİK KAPISI</div><h3 style="color:#fff">Emin değilse teklif etmez.</h3><p style="color:#b8d6e1">Birimsiz iki serbest sayı, farklı bölümler, çelişen toplamlar → manuel inceleme. Yanlış satır üretmektense boş bırakmak daha değerli.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / tümevarım</span><span>Tek satır değil, belge kanıtı</span></div>
+  </section>
+
+  <section class="slide" data-notes="Kanıt zinciri slaytı, ürünün “güven” satışı. Her alanın yanındaki referansı gösterin. “AI bir değer önerdiğinde kaynakta yoksa parser onu atar” cümlesi burada kritik.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">09 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Kaynak izlenebilirliği</div>
+      <h2 style="margin-top:10px">Her değerin bir adresi var.</h2>
+      <div class="two-col" style="margin-top:24px">
+        <div class="card" style="padding:26px">
+          <div class="mini-title">Satır kanıtı</div>
+          <div class="trace"><div class="k">SATIR</div><div class="v">Dalgıç drenaj ünitesi</div><div class="ref">PDF p1·b15</div></div>
+          <div class="trace"><div class="k">Q</div><div class="v">15 m³/h</div><div class="ref">blok 15 · 30/2</div></div>
+          <div class="trace"><div class="k">H</div><div class="v">18 m</div><div class="ref">blok 15</div></div>
+          <div class="trace"><div class="k">MİKTAR</div><div class="v">2 adet</div><div class="ref">blok 15</div></div>
+          <div class="trace"><div class="k">KAPSAM</div><div class="v">DRAINAGE</div><div class="ref">section</div></div>
+          <div class="trace"><div class="k">DURUM</div><div class="v">Manuel doğrulama</div><div class="ref">review</div></div>
+        </div>
+        <div>
+          <div class="sourcebox" style="font-size:12px"><span class="dim">// her alan</span><br><span class="teal">sourceReference</span>: <span class="amber">"PDF:doc:1:block:9"</span><br><span class="teal">grounding</span>: <span class="amber">EXACT_SOURCE</span><br><span class="teal">origin</span>: <span class="amber">AI_SUGGESTED / DETERMINISTIC</span><br><span class="teal">review</span>: <span class="amber">needs_user_confirmation</span></div>
+          <div class="card" style="margin-top:14px;background:#f0fbf8;border-color:#c7eee5"><h3 style="font-size:17px">AI önerir, parser kanıtlar.</h3><p>Model bir değeri kaynakta göstermezse alan düşer. Aynı değer birden fazla yerde geçerse kaynak satırı istenir. Belirsizlik gizlenmez; görünür olur.</p></div>
+          <div class="chiprow"><span class="chip teal">uydurma yok</span><span class="chip teal">sessiz varsayım yok</span><span class="chip">manuel review</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / kanıt</span><span>Kaynak adresi olmayan değer kabul edilmez</span></div>
+  </section>
+
+  <section class="slide" data-notes="Bu slayt iş değerini gösterir: katalog ve fiyat. “AI fiyat üretmez” cümlesini net söyleyin. P/N’in metin benzerliğinden uydurulmadığını, yalnızca güvenilir kaynak veya kullanıcı doğrulamasıyla kabul edildiğini vurgulayın.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">10 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Eşleştirme ve fiyat</div>
+      <h2 style="margin-top:10px">Doğru pompa, doğru fiyat, <span class="accent">doğru gerekçe.</span></h2>
+      <div class="two-col" style="margin-top:24px">
+        <div>
+          <div class="card" style="padding:24px"><div class="num">SEÇİM HUNİSİ</div>
+            <div style="display:grid;gap:10px;margin-top:10px">
+              <div style="background:#e9fbf7;border-radius:10px;padding:12px 14px;font-weight:800;color:#007c6c">Kapsam · pompa mı, aksesuar mı?</div>
+              <div style="background:#e9f2ff;border-radius:10px;padding:12px 18px;font-weight:800;color:#1c66c9;width:92%">Q/H ve pompa sayısı</div>
+              <div style="background:#fff3d9;border-radius:10px;padding:12px 18px;font-weight:800;color:#8a5a00;width:84%">Ürün ailesi · sirkülasyon / hidrofor / drenaj</div>
+              <div style="background:#f0e9ff;border-radius:10px;padding:12px 18px;font-weight:800;color:#6d3fc4;width:74%">Katalog · P/N + fiyat</div>
+              <div style="background:#ffe9e4;border-radius:10px;padding:12px 18px;font-weight:800;color:#a33a28;width:62%">En fazla 3 aday · onay</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="grid g2" style="gap:12px">
+            <div class="card flat" style="padding:20px"><div class="stat" style="font-size:34px">10.259</div><small>katalog satırı</small></div>
+            <div class="card flat" style="padding:20px"><div class="stat" style="font-size:34px">3</div><small>maksimum aday</small></div>
+            <div class="card flat" style="padding:20px"><div class="stat" style="font-size:34px">P/N</div><small>yalnızca güvenilir kaynak</small></div>
+            <div class="card flat" style="padding:20px"><div class="stat" style="font-size:34px">0</div><small>AI’dan fiyat</small></div>
+          </div>
+          <div class="card" style="margin-top:12px;background:#0b1b29;color:#e6f8fc;border:0"><h3 style="color:#fff">Fiyat yalnızca katalogdan.</h3><p style="color:#b7d6e1">AI model önerisi fiyat üretmez; P/N’i metin benzerliğinden uydurmaz. Katalogda yoksa “bulundu ama katalogda yok” der; sahte fiyat yazmaz.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / eşleştirme</span><span>Kapsam → Q/H → aile → katalog → fiyat</span></div>
+  </section>
+
+  <section class="slide" data-notes="Mimari slaytı teknik dinleyici için. Katmanları yukarıdan aşağı anlatın; “her katman bir sözleşme” deyin. AI adapter’ın opsiyonel olduğunu, deterministik çekirdeğin her zaman çalıştığını vurgulayın.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">11 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Mimari</div>
+      <h2 style="margin-top:10px">Modüler, test edilebilir, yerel-first.</h2>
+      <div style="margin-top:22px">
+        <div class="layer"><div class="tag">SHELL</div><strong>Tauri / Rust</strong><div class="desc">Windows masaüstü, dosya erişimi, güncelleme, süreç yönetimi</div></div>
+        <div class="layer"><div class="tag">UI</div><strong>React + TypeScript + Vite</strong><div class="desc">Teklif, inceleme, aday, güncelleme ekranları; TR/EN</div></div>
+        <div class="layer"><div class="tag">API</div><strong>Spring Boot · REST</strong><div class="desc">Kimlik, teklif, katalog, analiz ve dışa aktarma sınırları</div></div>
+        <div class="layer" style="background:#f0fbf8"><div class="tag">CORE</div><strong>Deterministik motor</strong><div class="desc">Layout · column role · section · induction · provenance · normalization</div></div>
+        <div class="layer"><div class="tag">READERS</div><strong>POI · PDFBox · OCR · EML</strong><div class="desc">Excel, PDF, Word, CSV, e-posta, görsel; her biri kendi konum sözleşmesiyle</div></div>
+        <div class="layer"><div class="tag">AI</div><strong>DeepSeek V4.1 Flash · opsiyonel</strong><div class="desc">Yapılandırılmış JSON çıktı; kaynak doğrulaması olmadan kabul edilmez</div></div>
+        <div class="layer"><div class="tag">DATA</div><strong>SQLite + SQLCipher · ortak klasör</strong><div class="desc">Yerel şifreli veri; katalog ve güncelleme paylaşımı</div></div>
+      </div>
+      <div class="chiprow" style="margin-top:16px"><span class="chip teal">katmanlar arası sözleşme</span><span class="chip">kaynak referansı</span><span class="chip">test edilebilir domain</span><span class="chip">AI opsiyonel</span></div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / mimari</span><span>Her katman aynı kanıt dilini konuşur</span></div>
+  </section>
+
+  <section class="slide" data-notes="Teknoloji seçimlerini “en yeni” diye değil, “en uygun” diye savunun. Java/Spring’i domain ve test için, Tauri’yi küçük paket ve Windows entegrasyonu için, SQLite/SQLCipher’ı yerel/şifreli veri için seçtiğinizi söyleyin.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">12 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Teknoloji seçimleri</div>
+      <h2 style="margin-top:10px">Neden bu yol?</h2>
+      <div class="grid g3" style="margin-top:26px">
+        <div class="card"><div class="num">BACKEND</div><h3>Java 25 + Spring Boot 4</h3><p>Güçlü domain modeli, olgun test altyapısı, Windows sidecar olarak paketlenebilir.</p><div class="chiprow"><span class="chip">720 backend test</span></div></div>
+        <div class="card"><div class="num">FRONTEND</div><h3>React + TypeScript + Vite</h3><p>Hızlı geliştirme, tip güvenli API, karmaşık teklif ekranlarında kontrol.</p><div class="chiprow"><span class="chip">64 frontend test</span></div></div>
+        <div class="card"><div class="num">DESKTOP</div><h3>Tauri + Rust</h3><p>Küçük paket, yerel dosya erişimi, güncelleme ve süreç yönetimi; Electron’dan daha hafif.</p><div class="chiprow"><span class="chip">Windows installer</span></div></div>
+        <div class="card"><div class="num">DOCUMENTS</div><h3>POI + PDFBox</h3><p>Excel ve PDF’i dönüştürmeden, salt okunur açma; hücre/blok koordinatlarını koruma.</p><div class="chiprow"><span class="chip">source-grounded</span></div></div>
+        <div class="card"><div class="num">DATA</div><h3>SQLite + SQLCipher</h3><p>Sunucusuz, taşınabilir, şifreli yerel veri; ortak klasörle ekip kullanımı.</p><div class="chiprow"><span class="chip">veri cihazda</span></div></div>
+        <div class="card"><div class="num">AI</div><h3>DeepSeek V4.1 Flash</h3><p>Yapılandırılmış JSON ve düşük maliyet; sağlayıcı opsiyonel, tek başına karar verici değil.</p><div class="chiprow"><span class="chip">structured output</span></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="quote" style="font-size:22px">“Seçim kriteri en yeni teknoloji değil; <span class="accent">en açıklanabilir, en test edilebilir</span> yol.”</div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / teknoloji</span><span>Doğru araç, doğru sınır</span></div>
+  </section>
+
+  <section class="slide" data-notes="Sayıları abartmadan söyleyin. 720 backend, 64 frontend, 13/13 canlı değerlendirme, 10.259 katalog. “Gerçek dosyalar salt okunur” ve “canlı eval opsiyonel” detayları güven verir.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">13 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Kalite</div>
+      <h2 style="margin-top:10px">Ölçmediğimiz şeyi “çalışıyor” saymıyoruz.</h2>
+      <div class="grid g4" style="margin-top:30px">
+        <div class="card" style="padding:24px"><div class="stat">720</div><small>backend test<br>0 hata · 11 atlandı</small></div>
+        <div class="card" style="padding:24px"><div class="stat">64</div><small>frontend test<br>0 hata</small></div>
+        <div class="card" style="padding:24px"><div class="stat">13/13</div><small>canlı AI değerlendirmesi<br>Türkçe + İngilizce</small></div>
+        <div class="card" style="padding:24px"><div class="stat">10.259</div><small>katalog satırı<br>gerçek ürün verisi</small></div>
+      </div>
+      <div class="two-col" style="margin-top:24px">
+        <div class="card" style="padding:24px"><div class="num">TEST PİRAMİDİ</div>
+          <div style="display:grid;gap:8px;margin-top:8px">
+            <div style="height:26px;width:34%;background:#00bda5;border-radius:6px;margin:0 auto"></div>
+            <div style="height:26px;width:60%;background:#2f80ed;border-radius:6px;margin:0 auto"></div>
+            <div style="height:26px;width:82%;background:#8b5cf6;border-radius:6px;margin:0 auto"></div>
+            <div style="height:26px;width:96%;background:#ffb020;border-radius:6px;margin:0 auto"></div>
+          </div>
+          <div class="tiny muted" style="display:flex;justify-content:space-between;margin-top:8px"><span>unit</span><span>integration</span><span>parser</span><span>acceptance</span></div>
+        </div>
+        <div class="card" style="padding:24px"><div class="num">GERÇEK DOSYA KABULÜ</div><div class="list"><li><span class="b">✓</span> Örnekler salt okunur açılır</li><li><span class="b">✓</span> Kaynak baytları değişmez</li><li><span class="b">✓</span> Q/H ve miktar çıktısı doğrulanır</li><li><span class="b">✓</span> Canlı eval anahtarla, isteğe bağlı çalışır</li></div></div>
+      </div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / kalite</span><span>Test, ürünün parçası</span></div>
+  </section>
+
+  <section class="slide dark" data-notes="Güvenlik/operasyon slaytı. İş verisinin makinede kaldığını, kaynak dosyalara yazılmadığını, güncellemenin doğrulandığını söyleyin. AI’ın yalnızca seçilen bağlamı gördüğünü netleştirin.">
+    <div class="gridlines"></div><div class="orb a" style="opacity:.5"></div>
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">14 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Güvenlik ve operasyon</div>
+      <h2 style="margin-top:10px">Veri sizin makinenizde kalır.</h2>
+      <div class="grid g3" style="margin-top:30px">
+        <div class="card"><div class="num">MASAÜSTÜ</div><h3>Dosya salt okunur</h3><p>Kaynak Excel/PDF üzerine yazılmaz, yeniden adlandırılmaz. Geçici kopya üzerinden okunur.</p></div>
+        <div class="card"><div class="num">ŞİFRELEME</div><h3>SQLCipher + DPAPI</h3><p>Yerel teklif verisi şifreli; anahtar Windows DPAPI ile korunur.</p></div>
+        <div class="card"><div class="num">GÜNCELLEME</div><h3>Manifest + hash</h3><p>Sürüm ve installer doğrulanır; başarısız güncelleme uygulamayı kilitlemez.</p></div>
+        <div class="card"><div class="num">AI SINIRI</div><h3>Yalnızca gerekli bağlam</h3><p>AI opsiyonel; anahtar yönetici tarafından yönetilir, loglara yazılmaz.</p></div>
+        <div class="card"><div class="num">PAYLAŞIM</div><h3>Ortak klasör</h3><p>Katalog ve güncelleme ekipçe paylaşılır; teklif verisi yerelde kalır.</p></div>
+        <div class="card"><div class="num">DENETİM</div><h3>İz bırakır</h3><p>Kaynak referansı, inceleme notu ve kullanıcı onayı sonradan görülebilir.</p></div>
+      </div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / güvenlik</span><span>Yerel veri · açık kaynak izi · kontrollü AI</span></div>
+  </section>
+
+  <section class="slide" data-notes="Yol haritasını kısa tutun. “Bugün neredeyiz?” sorusuna cevap: 1.0.31 üretim pilotu. Sıradaki iş: OCR bbox, daha geniş canlı eval, kurumsal entegrasyon. Abartılı vaat vermeyin.">
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">15 / 16</div></div>
+    <div class="content">
+      <div class="kicker">Yol haritası</div>
+      <h2 style="margin-top:10px">Bugün pilot, yarın kurumsal.</h2>
+      <div class="timeline">
+        <div class="phase"><h3>1 · Konum kesinliği</h3><p>Taranmış PDF/görsel için OCR bbox; tablo geometrisi; yaklaşık konumun tamamen kaldırılması.</p><div class="chiprow"><span class="chip teal">OCR</span><span class="chip teal">bbox</span></div></div>
+        <div class="phase"><h3>2 · Daha geniş doğrulama</h3><p>50–100 belgelik canlı eval; güven skoru; AI + deterministik hakemliği; daha fazla dil.</p><div class="chiprow"><span class="chip">eval</span><span class="chip">confidence</span></div></div>
+        <div class="phase"><h3>3 · Kurumsal</h3><p>ERP/CRM entegrasyonu, rol bazlı akışlar, teklif şablonları ve raporlama.</p><div class="chiprow"><span class="chip amber">API</span><span class="chip amber">SSO</span></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="two-col"><div class="big-quote">“Önce güvenilir, sonra daha geniş.”</div><p class="lead" style="margin:0">Her yeni özellik aynı kapıdan geçiyor: kaynakta doğrulanabilir mi, yanlışsa kullanıcıya görünür mü, test edilebilir mi?</p></div>
+    </div>
+    <div class="footer-note"><span>Teklif AI / yol haritası</span><span>1.0.31 · üretim pilotu</span></div>
+  </section>
+
+  <section class="slide dark" data-notes="Kapanış: slaytı okumayın. Tek cümlelik tezle bitirin: “Teklif AI, teklif sürecinde hızı kaybetmeden güven kazandırır.” Sonra neden sizi işe almaları gerektiğini üç maddeyle söyleyin: uçtan uca sahiplik, ölçülebilir kalite, üretim disiplini. Sorulara açık davet.">
+    <div class="gridlines"></div><div class="orb b"></div><div class="orb a"></div>
+    <div class="topbar"><div class="brand"><span class="brandmark">T</span> Teklif AI</div><div class="slide-no">16 / 16</div></div>
+    <div class="content" style="display:flex;flex-direction:column;justify-content:center">
+      <div class="kicker">Kapanış</div>
+      <h1 style="font-size:58px;max-width:1000px;margin-top:16px">Hızı kaybetmeden<br><span class="accent">güven kazanmak.</span></h1>
+      <p class="lead" style="margin-top:20px;max-width:860px">Teklif AI; belgeyi anlar, her değeri kaynağına bağlar, doğru ürünü önerir ve denetlenebilir teklifi üretir.</p>
+      <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <a class="demo-btn" href="rundemo.html" style="margin-top:0">Demoyu aç →</a>
+        <a class="demo-btn" href="index-en.html" style="margin-top:0;background:transparent;border:1px solid rgba(255,255,255,.35);color:#eaf8fc">English deck</a>
+      </div>
+      <div class="grid g3" style="margin-top:32px">
+        <div class="card"><div class="num">01</div><h3 style="color:#fff">Uçtan uca sahiplik</h3><p>Okuyucudan Excel çıktısına; backend, frontend, masaüstü ve AI aynı üründe.</p></div>
+        <div class="card"><div class="num">02</div><h3 style="color:#fff">Ölçülebilir kalite</h3><p>720 backend testi, 64 frontend testi, 13/13 canlı eval ve gerçek dosya kabulü.</p></div>
+        <div class="card"><div class="num">03</div><h3 style="color:#fff">Üretim disiplini</h3><p>Kaynak koruma, şifreli veri, doğrulanan güncelleme ve açıklanabilir karar.</p></div>
+      </div>
+      <div style="margin-top:30px;display:flex;gap:10px;flex-wrap:wrap"><span class="pill"><span class="dot"></span> İsteğe bağlı ürün turu</span><span class="pill"><span class="dot"></span> Sorular</span><span class="pill"><span class="dot"></span> Teklif AI 1.0.31</span></div>
+    </div>
+    <div class="footer-note"><span>Teşekkürler.</span><span>“Doğru teklif, hızlı teklif, açıklanabilir teklif.”</span></div>
+  </section>
+</div>
+<div class="progress"><i id="progress"></i></div>
+<div class="controls">
+  <a class="cta" href="rundemo.html">Demo →</a>
+  <a href="index-en.html">EN</a>
+  <a href="teklif-ai-sunum.pdf" download>PDF</a>
+  <button type="button" onclick="prev()">←</button>
+  <button type="button" onclick="next()">→</button>
+  <button type="button" onclick="toggleNotes()">N</button>
+  <button type="button" onclick="document.documentElement.requestFullscreen?.()">F</button>
+</div>
+<div class="notes" id="notes"></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let current = 0;
+  const notes = document.getElementById('notes');
+  const progress = document.getElementById('progress');
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+    notes.textContent = slides[current].dataset.notes || '';
+    progress.style.width = ((current + 1) / slides.length * 100) + '%';
+    location.hash = String(current + 1);
+  }
+  function next() { show(current + 1); }
+  function prev() { show(current - 1); }
+  function toggleNotes() { notes.classList.toggle('show'); }
+  document.addEventListener('keydown', (event) => {
+    if (['ArrowRight','PageDown',' '].includes(event.key)) { event.preventDefault(); next(); }
+    else if (['ArrowLeft','PageUp'].includes(event.key)) { event.preventDefault(); prev(); }
+    else if (event.key === 'Home') { event.preventDefault(); show(0); }
+    else if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
+    else if (event.key.toLowerCase() === 'n') { toggleNotes(); }
+    else if (event.key.toLowerCase() === 'f') { document.documentElement.requestFullscreen?.(); }
+  });
+  function fit() {
+    const active = slides[current];
+    if (!active) return;
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    slides.forEach((slide) => {
+      slide.style.transform = `scale(${scale})`;
+      slide.style.left = `${(window.innerWidth - 1280 * scale) / 2}px`;
+      slide.style.top = `${(window.innerHeight - 720 * scale) / 2}px`;
+    });
+  }
+  window.addEventListener('resize', fit);
+  const hash = Number(location.hash.replace('#',''));
+  show(Number.isFinite(hash) && hash > 0 ? hash - 1 : 0);
+  fit();
+</script>
 </body>
 </html>
