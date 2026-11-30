@@ -120,11 +120,11 @@
         <div class="layer hot"><div class="tag">CORE</div><strong>Deterministic extraction</strong><div class="desc">Layout · section · column roles · induction · normalization · provenance</div></div>
         <div class="layer"><div class="tag">READERS</div><strong>POI · PDFBox · OCR · EML</strong><div class="desc">Each reader exposes text blocks with a coordinate contract</div></div>
         <div class="layer"><div class="tag">AI</div><strong>DeepSeek V4.1 Flash</strong><div class="desc">Optional structured-output adapter; never a value authority</div></div>
-        <div class="layer"><div class="tag">DATA</div><strong>SQLite + SQLCipher</strong><div class="desc">Encrypted local data; shared catalog/update folder</div></div>
+        <div class="layer"><div class="tag">DATA</div><strong>SQLite + SQLCipher</strong><div class="desc">Encrypted data on the PC; shared catalog folder</div></div>
       </div>
       <div>
-        <div class="card" style="padding:20px"><div class="num">INVARIANTS</div><ul class="list"><li><span class="b">✓</span> Source files are read-only</li><li><span class="b">✓</span> Every accepted value has a source reference</li><li><span class="b">✓</span> AI provider is optional and replaceable</li><li><span class="b">✓</span> Ambiguity becomes manual review, not a guess</li><li><span class="b">✓</span> Domain logic stays out of the prompt</li></ul></div>
-        <div class="card" style="margin-top:12px;padding:20px;background:#0b1b29;color:#e9f9fc;border:0"><div class="num" style="color:#61f2d8">WHY THIS SHAPE</div><h3 style="color:#fff">Testability over magic.</h3><p style="color:#b8d7e1">The deterministic core can be tested without a model. AI failures degrade to local parsing, not to a blank application.</p></div>
+        <div class="card" style="padding:20px"><div class="num">INVARIANTS</div><ul class="list"><li><span class="b">✓</span> Source files are read-only</li><li><span class="b">✓</span> Every accepted value has a source reference</li><li><span class="b">✓</span> AI provider is optional and replaceable</li><li><span class="b">✓</span> Ambiguity becomes manual review, not a guess</li><li><span class="b">✓</span> Domain logic stays out of the prompt</li><li><span class="b">✓</span> Data stays on the computer; no server needed</li></ul></div>
+        <div class="card" style="margin-top:12px;padding:20px;background:#0b1b29;color:#e9f9fc;border:0"><div class="num" style="color:#61f2d8">WHY THIS SHAPE</div><h3 style="color:#fff">Testability over magic.</h3><p style="color:#b8d7e1">The deterministic core can be tested without a model. AI failures fall back to the built-in parser, not a blank application.</p></div>
       </div>
     </div>
     <div class="quote" style="margin-top:14px;font-size:18px">“The model is an adapter. The evidence model is the product.”</div>
@@ -270,7 +270,7 @@
       <a class="demo-btn" href="index.html" style="margin-top:0;background:transparent;border:1px solid rgba(255,255,255,.35);color:#eaf8fc">Türkçe sunum</a>
     </div>
     <div class="grid g3" style="margin-top:24px">
-      <div class="card"><div class="num">NOW</div><h3 style="color:#fff">v1.0.31</h3><p>Local install, real catalog, live AI evaluation, production pilot.</p></div>
+      <div class="card"><div class="num">NOW</div><h3 style="color:#fff">v1.0.31</h3><p>Runs on Windows, real catalog, live AI evaluation, production pilot.</p></div>
       <div class="card"><div class="num">NEXT</div><h3 style="color:#fff">Exact OCR geometry</h3><p>Bounding boxes for scanned pages; remove approximate row binding.</p></div>
       <div class="card"><div class="num">THEN</div><h3 style="color:#fff">Broader evaluation</h3><p>50–100 document corpus, confidence arbitration, ERP/CRM integration.</p></div>
     </div>
