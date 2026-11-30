@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Teklif AI — Demo</title>
+<style>
+  :root{
+    --navy:#123c55;--navy-strong:#0d2c40;--blue:#17658d;--blue-strong:#0f5377;--teal:#0f766e;
+    --ink:#18232d;--muted:#5d6f7c;--line:#d7e0e6;--line-strong:#b9c8d2;
+    --surface:#ffffff;--surface-soft:#f7fafb;--surface-tint:#edf3f6;
+    --warning-bg:#fff7dd;--warning-line:#ead58e;--warning-text:#685018;
+    --success-bg:#eaf7ef;--success-line:#b5ddc2;--success-text:#23603a;
+    --info-bg:#edf6fa;--info-line:#b8d7e5;--info-text:#1c536a;
+    --radius:10px;--shadow:0 1px 2px rgb(15 42 56/6%),0 8px 24px rgb(15 42 56/4%);
+    --font:"Segoe UI",Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{background:#f4f7f9;min-width:320px}
+  body{margin:0;min-width:320px;min-height:100vh;color:var(--ink);font-family:var(--font);
+    background:linear-gradient(180deg,#eef3f5 0,#f7f9fa 190px,#f4f7f9 100%)}
+  a{color:var(--blue)}
+  h1,h2,h3,p{margin-top:0}
+  button{font:inherit}
+
+  /* header */
+  .app-header{position:sticky;top:0;z-index:20;color:#fff;background:var(--navy);border-bottom:1px solid rgb(255 255 255/12%)}
+  .header-inner{width:min(100%,1580px);margin:0 auto;padding:0 28px;min-height:68px;display:flex;align-items:center;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand-mark{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:9px;background:#fff;color:var(--navy);font-weight:800;font-size:1.05rem}
+  .brand-text{display:grid;line-height:1.15}
+  .brand-text strong{font-size:1.05rem;letter-spacing:.01em}
+  .brand-text small{color:#c9dce7;font-size:.72rem;margin-top:2px}
+  .header-note{margin-left:auto;color:#bcd3e0;font-size:.76rem}
+  .lang{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid rgb(255 255 255/28%);border-radius:999px;background:rgb(255 255 255/10%)}
+  .lang button{border:0;background:transparent;color:#dceaf2;font-weight:700;font-size:.84rem;letter-spacing:.03em;padding:9px 15px;border-radius:999px;cursor:pointer;transition:background .14s,color .14s}
+  .lang button .langword{font-size:.7rem;font-weight:600;opacity:.85;margin-left:3px}
+  .lang button.active{background:#fff;color:var(--navy)}
+  .lang button:hover:not(.active){background:rgb(255 255 255/16%);color:#fff}
+
+  /* layout */
+  .app-main{width:min(100%,1580px);margin:0 auto;padding:24px 28px 44px}
+  .stack{display:grid;gap:17px}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;
+    padding:30px 32px;border-radius:var(--radius);color:#fff;
+    background:radial-gradient(circle at 82% 20%,rgb(50 119 150/35%),transparent 38%),
+      linear-gradient(120deg,var(--navy-strong),var(--navy) 56%,#1b5872)}
+  .eyebrow{color:#9fc9da;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+  .hero h1{max-width:760px;margin:10px 0 10px;font-size:clamp(1.7rem,2.6vw,2.25rem);line-height:1.15;letter-spacing:-.025em}
+  .hero .lead{max-width:760px;margin-bottom:0;color:#d6e6ef;font-size:.98rem;line-height:1.6}
+  .hero .lead strong{color:#fff;font-weight:700}
+  .hero .guided{max-width:760px;margin:10px 0 0;color:#ffd98a;font-size:.78rem;line-height:1.5}
+  .hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .hero-side{display:grid;gap:10px;flex:0 0 auto}
+  .metrics{display:flex;gap:10px}
+  .metric{min-width:96px;padding:12px 16px;border-radius:10px;text-align:center;background:rgb(255 255 255/12%);border:1px solid rgb(255 255 255/22%)}
+  .metric-value{display:block;font-size:1.65rem;font-weight:800;line-height:1.1}
+  .metric-label{display:block;margin-top:3px;color:#bcd7e4;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .hero-note{max-width:300px;margin:0;color:#b9d3e1;font-size:.74rem;line-height:1.45}
+
+  /* badges */
+  .badge{display:inline-flex;align-items:center;width:fit-content;padding:3px 9px;border:1px solid transparent;border-radius:999px;font-size:.72rem;font-weight:650;line-height:1.35;white-space:nowrap}
+  .badge-info{color:var(--info-text);background:var(--info-bg);border-color:var(--info-line)}
+  .badge-warning{color:var(--warning-text);background:var(--warning-bg);border-color:var(--warning-line)}
+  .badge-success{color:var(--success-text);background:var(--success-bg);border-color:var(--success-line)}
+  .on-dark{color:#eaf6fb;background:rgb(255 255 255/14%);border-color:rgb(255 255 255/30%)}
+
+  /* files */
+  .files{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px 18px}
+  .files-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .files-head h2{margin:0;font-size:1rem;color:var(--navy)}
+  .files-head span{color:var(--muted);font-size:.76rem}
+  .file-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .file-card{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--surface-soft);text-decoration:none;color:inherit;transition:border-color .14s,transform .14s,box-shadow .14s}
+  .file-card:hover{border-color:var(--blue);transform:translateY(-1px);box-shadow:0 6px 16px rgb(15 42 56/8%)}
+  .file-ico{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:8px;font-size:.6rem;font-weight:800;letter-spacing:.04em;color:var(--success-text);background:var(--success-bg);border:1px solid var(--success-line)}
+  .file-body{display:grid;gap:2px;flex:1;min-width:0}
+  .file-body strong{font-family:var(--mono);font-size:.88rem;font-weight:600;color:var(--navy);overflow-wrap:anywhere}
+  .file-body small{color:var(--muted);font-size:.75rem}
+  .file-dl{padding:6px 10px;border:1px solid var(--line-strong);border-radius:7px;background:#fff;color:var(--blue);font-size:.75rem;font-weight:700;white-space:nowrap}
+
+  /* pipeline */
+  .pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 15px}
+  .step .n{font-size:.66rem;font-weight:800;letter-spacing:.12em;color:var(--blue)}
+  .step strong{display:block;margin-top:4px;font-size:.9rem}
+  .step p{margin:3px 0 0;color:var(--muted);font-size:.76rem;line-height:1.4}
+  .step.done{border-color:var(--success-line);background:var(--success-bg)}
+  .step.active{border-color:var(--blue);background:var(--info-bg)}
+
+  /* panels */
+  .main{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+  .panel{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--line)}
+  .panel-head h2{margin:0;font-size:.97rem;color:var(--navy)}
+  .file-tag{font-family:var(--mono);font-size:.7rem;color:var(--info-text);background:var(--info-bg);border:1px solid var(--info-line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+
+  /* table */
+  .table-wrap{overflow:auto;flex:1}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th{padding:9px 11px;text-align:left;white-space:nowrap;color:#3f5561;background:#edf2f5;border-bottom:1px solid var(--line);font-size:.7rem;font-weight:650;letter-spacing:.02em}
+  td{padding:9px 11px;vertical-align:top;color:#22323d;border-bottom:1px solid #e6ecef}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#f8fafb}
+  td.desc{line-height:1.45}
+  .src{font-family:var(--mono);font-size:.7rem;color:#74838d;white-space:nowrap}
+  .q{font-family:var(--mono);font-weight:700;color:var(--navy);white-space:nowrap}
+  .product{font-weight:650;color:var(--ink)}
+  .pn{font-family:var(--mono);font-size:.76rem;font-weight:650;color:var(--navy);white-space:nowrap}
+  .tiny{margin-top:3px;color:var(--muted);font-size:.74rem;line-height:1.35}
+  .orig{display:inline-block;margin-left:5px;padding:1px 4px;border:1px solid var(--warning-line);border-radius:4px;background:var(--warning-bg);color:var(--warning-text);font-size:.58rem;font-weight:800;letter-spacing:.08em;cursor:help;vertical-align:1px}
+
+  /* actions */
+  .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-soft)}
+  .button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 14px;border:1px solid transparent;border-radius:7px;text-decoration:none;font-size:.86rem;font-weight:650;line-height:1.2;cursor:pointer}
+  .button-primary{color:#fff;background:var(--blue);border-color:var(--blue)}
+  .button-primary:hover{background:var(--blue-strong);border-color:var(--blue-strong)}
+  .button-primary:disabled{opacity:.6;cursor:wait}
+  .button-quiet{color:#294553;background:#f4f7f8;border-color:var(--line)}
+  .button-quiet:hover{background:#eaf0f3}
+  .status{font-size:.8rem;color:var(--muted)}
+
+  /* empty + notes */
+  .empty{flex:1;display:grid;place-content:center;padding:28px 20px;color:var(--muted);font-size:.84rem;line-height:1.5;text-align:center}
+  .empty strong{display:block;margin-bottom:5px;color:var(--ink);font-size:.95rem}
+  .empty span{display:block;max-width:330px;margin:0 auto}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .note{padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .note h3{margin:0 0 5px;font-size:.9rem;color:var(--navy)}
+  .note p{margin:0;color:var(--muted);font-size:.79rem;line-height:1.5}
+  .note .icon{margin-bottom:6px;font-size:1.05rem;color:var(--blue)}
+
+  .app-footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);color:#5b6d79;font-size:.78rem}
+
+  @media (max-width:980px){
+    .hero{flex-direction:column;align-items:flex-start;gap:20px}
+    .hero-side{width:100%}
+    .hero-note{max-width:none}
+    .file-grid,.main{grid-template-columns:1fr}
+    .pipeline{grid-template-columns:1fr 1fr}
+    .cards{grid-template-columns:1fr}
+    .header-note{display:none}
+  }
+  @media (max-width:620px){
+    .app-main,.header-inner{padding-left:16px;padding-right:16px}
+    .lang button .langword{display:none}
+    .lang button{padding:8px 13px;font-size:.8rem}
+    .pipeline{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">T</span>
+      <span class="brand-text"><strong>Teklif AI</strong><small data-i18n="brandSub">Tarayıcı demosu</small></span>
+    </div>
+    <span class="header-note" data-i18n="headerNote">Kurulum gerekmez · tarayıcıda çalışır</span>
+    <div class="lang" role="group" aria-label="Dil / Language">
+      <button id="btn-tr" class="active" type="button" aria-pressed="true">TR <span class="langword">Türkçe</span></button>
+      <button id="btn-en" type="button" aria-pressed="false">EN <span class="langword">English</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+  <div class="stack">
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow" data-i18n="kicker">Gerçek örnekten kısa bir ürün turu</div>
+        <h1 data-i18n="title">Bir müşteri listesinden, kaynağı belli teklif satırlarına.</h1>
+        <p class="lead" data-i18n="lead">Bu demo, <strong>excelinput.xlsx</strong> ve <strong>exceloutput.xlsx</strong> dosyalarından alınan 5 satırlık gerçek bir kesitle çalışır. Tarayıcıda çalışır; kurulum, hesap veya yerel dosya gerekmez.</p>
+        <p class="guided" data-i18n="guided"></p>
+        <div class="hero-badges">
+          <span class="badge on-dark" data-i18n="badgeSource">kaynağa bağlı</span>
+          <span class="badge on-dark" data-i18n="badgePrice">uydurma fiyat yok</span>
+          <span class="badge on-dark">TR / EN</span>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="metrics">
+          <div class="metric"><span class="metric-value">5</span><span class="metric-label" data-i18n="rowsWord">satır</span></div>
+          <div class="metric"><span class="metric-value">0</span><span class="metric-label" data-i18n="installWord">kurulum</span></div>
+        </div>
+        <p class="hero-note" data-i18n="heroNote">Kaynak açıklamaları, Q/H, miktar, ürün ve P/N eşleşmesi. Özgün metin korunur; İngilizce modda çevirisi gösterilir.</p>
+      </div>
+    </section>
+
+    <section class="files">
+      <div class="files-head">
+        <h2 data-i18n="filesTitle">Bu demoda kullanılan dosyalar</h2>
+        <span data-i18n="filesHint">İndirip inceleyebilirsiniz; kaynak dosyalar değiştirilmez.</span>
+      </div>
+      <div class="file-grid">
+        <a class="file-card" href="assets/excelinput.xlsx" download>
+          <span class="file-ico">XLSX</span>
+          <span class="file-body"><strong>excelinput.xlsx</strong><small data-i18n="fileInputMeta">Müşteri girdisi · 5 satır</small></span>
+          <span class="file-dl" data-i18n="downloadShort">İndir</span>
+        </a>
+        <a class="file-card" href="assets/exceloutput.xlsx" download>
+          <span class="file-ico">XLSX</span>
+          <span class="file-body"><strong>exceloutput.xlsx</strong><small data-i18n="fileOutputMeta">Teklif çıktısı · 5 satır</small></span>
+          <span class="file-dl" data-i18n="downloadShort">İndir</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="pipeline" id="pipeline">
+      <div class="step" data-step="1"><div class="n">01</div><strong data-i18n="step1">Oku</strong><p data-i18n="step1d">Excel/PDF satırlarını ve birimleri oku.</p></div>
+      <div class="step" data-step="2"><div class="n">02</div><strong data-i18n="step2">Anla</strong><p data-i18n="step2d">Q/H, miktar ve bölüm bağlamını çıkar.</p></div>
+      <div class="step" data-step="3"><div class="n">03</div><strong data-i18n="step3">Doğrula</strong><p data-i18n="step3d">Her değeri kaynak satıra bağla.</p></div>
+      <div class="step" data-step="4"><div class="n">04</div><strong data-i18n="step4">Teklif oluştur</strong><p data-i18n="step4d">Ürün, P/N ve çıktı satırlarını hazırla.</p></div>
+    </div>
+
+    <div class="main">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="inputTitle">1 · Müşteri girdisi</h2>
+          <span class="file-tag" data-i18n="inputTag">excelinput.xlsx · 5 satır</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th data-i18n="thSource">Kaynak</th><th data-i18n="thDesc">Açıklama</th><th data-i18n="thUnit">Birim</th><th data-i18n="thQty">Miktar</th></tr></thead>
+            <tbody id="inputRows"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button class="button button-primary" id="runBtn" type="button" data-i18n="run">Analizi çalıştır</button>
+          <button class="button button-quiet" id="resetBtn" type="button" data-i18n="reset">Sıfırla</button>
+          <span class="status" id="status" data-i18n="ready">Hazır.</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="outputTitle">2 · Teklif satırları</h2>
+          <span class="file-tag" data-i18n="outputTag">exceloutput.xlsx · 5 satır</span>
+        </div>
+        <div id="outputEmpty" class="empty"><strong data-i18n="emptyTitle">Henüz çalıştırılmadı</strong><span data-i18n="emptyText">“Analizi çalıştır”a basın; Q/H, ürün ve P/N eşleşmesini görün.</span></div>
+        <div class="table-wrap" id="outputWrap" hidden>
+          <table>
+            <thead><tr><th>#</th><th data-i18n="thProduct">Ürün</th><th>P/N</th><th>Q / H</th><th data-i18n="thQty">Miktar</th><th data-i18n="thEvidence">Kanıt</th></tr></thead>
+            <tbody id="outputRows"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <a class="button button-quiet" href="assets/excelinput.xlsx" download data-i18n="downloadInput">Girdi dosyasını indir</a>
+          <a class="button button-quiet" href="assets/exceloutput.xlsx" download data-i18n="downloadOutput">Çıktı dosyasını indir</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="cards">
+      <div class="note"><div class="icon">◎</div><h3 data-i18n="note1t">Kaynak izlenebilir</h3><p data-i18n="note1d">Her satır, hangi kaynak satırdan geldiğini gösterir. Kaynakta olmayan değer teklife girmez.</p></div>
+      <div class="note"><div class="icon">⌁</div><h3 data-i18n="note2t">Fiyat uydurulmaz</h3><p data-i18n="note2d">Bu demoda ürün ve P/N gösterilir; fiyat yalnızca katalogdan gelir. AI fiyat üretmez.</p></div>
+      <div class="note"><div class="icon">⇄</div><h3 data-i18n="note3t">Türkçe / İngilizce</h3><p data-i18n="note3d">İngilizce modda açıklamalar İngilizce gösterilir. Özgün Türkçe metin korunur; “TR” etiketinin üzerine gelince görünür.</p></div>
+    </div>
+
+    <div class="app-footer">
+      <span data-i18n="footer">Bu, excelinput.xlsx ve exceloutput.xlsx dosyalarından alınan 5 satırlık bir kesittir. Tam uygulama Windows masaüstü olarak çalışır.</span>
+      <span><a href="https://github.com/miteOrhan/teklifai-releases" target="_blank" rel="noreferrer">Releases / installer</a> · <span data-i18n="footer2">Kaynak dosyalar değiştirilmez.</span></span>
+    </div>
+
+  </div>
+</main>
+
+<script src="demo-data.js"></script>
+<script>
+  const DATA = window.DEMO_DATA;
+  const dict = {
+    tr: {
+      brandSub: 'Tarayıcı demosu',
+      headerNote: 'Kurulum gerekmez · tarayıcıda çalışır',
+      kicker: 'Gerçek örnekten kısa bir ürün turu',
+      title: 'Bir müşteri listesinden, kaynağı belli teklif satırlarına.',
+      lead: 'Bu demo, <strong>excelinput.xlsx</strong> ve <strong>exceloutput.xlsx</strong> dosyalarından alınan 5 satırlık gerçek bir kesitle çalışır. Tarayıcıda çalışır; kurulum, hesap veya yerel dosya gerekmez.',
+      heroNote: 'Kaynak açıklamaları, Q/H, miktar, ürün ve P/N eşleşmesi. Özgün metin korunur; İngilizce modda çevirisi gösterilir.',
+      rowsWord: 'satır', installWord: 'kurulum',
+      badgeSource: 'kaynağa bağlı', badgePrice: 'uydurma fiyat yok',
+      filesTitle: 'Bu demoda kullanılan dosyalar',
+      filesHint: 'İndirip inceleyebilirsiniz; kaynak dosyalar değiştirilmez.',
+      fileInputMeta: 'Müşteri girdisi · 5 satır',
+      fileOutputMeta: 'Teklif çıktısı · 5 satır',
+      downloadShort: 'İndir',
+      step1: 'Oku', step1d: 'Excel/PDF satırlarını ve birimleri oku.',
+      step2: 'Anla', step2d: 'Q/H, miktar ve bölüm bağlamını çıkar.',
+      step3: 'Doğrula', step3d: 'Her değeri kaynak satıra bağla.',
+      step4: 'Teklif oluştur', step4d: 'Ürün, P/N ve çıktı satırlarını hazırla.',
+      inputTitle: '1 · Müşteri girdisi', outputTitle: '2 · Teklif satırları',
+      inputTag: 'excelinput.xlsx · 5 satır', outputTag: 'exceloutput.xlsx · 5 satır',
+      thSource: 'Kaynak', thDesc: 'Açıklama', thUnit: 'Birim', thQty: 'Miktar', thProduct: 'Ürün', thEvidence: 'Kanıt',
+      run: 'Analizi çalıştır', reset: 'Sıfırla', ready: 'Hazır.',
+      running: 'Okunuyor, Q/H çıkarılıyor ve kaynakla doğrulanıyor…',
+      done: 'Tamamlandı: 5 satır kaynakla eşleşti.',
+      emptyTitle: 'Henüz çalıştırılmadı', emptyText: '“Analizi çalıştır”a basın; Q/H, ürün ve P/N eşleşmesini görün.',
+      downloadInput: 'Girdi dosyasını indir', downloadOutput: 'Çıktı dosyasını indir',
+      source: 'kaynak', row: 'satır',
+      note1t: 'Kaynak izlenebilir', note1d: 'Her satır, hangi kaynak satırdan geldiğini gösterir. Kaynakta olmayan değer teklife girmez.',
+      note2t: 'Fiyat uydurulmaz', note2d: 'Bu demoda ürün ve P/N gösterilir; fiyat yalnızca katalogdan gelir. AI fiyat üretmez.',
+      note3t: 'Türkçe / İngilizce', note3d: 'İngilizce modda açıklamalar İngilizce gösterilir. Özgün Türkçe metin korunur; “TR” etiketinin üzerine gelince görünür.',
+      footer: 'Bu, excelinput.xlsx ve exceloutput.xlsx dosyalarından alınan 5 satırlık bir kesittir. Tam uygulama Windows masaüstü olarak çalışır.',
+      footer2: 'Kaynak dosyalar değiştirilmez.',
+      guided: 'Bu bir rehberli demoya dönüştürülmüş gerçek örnek kesittir; sunucu/Java çalıştırmaz.'
+    },
+    en: {
+      brandSub: 'Browser demo',
+      headerNote: 'No install · runs in your browser',
+      kicker: 'A short product tour from a real sample',
+      title: 'From a customer list to offer lines with evidence.',
+      lead: 'This demo runs on a real 5-row extract taken from <strong>excelinput.xlsx</strong> and <strong>exceloutput.xlsx</strong>. It runs in the browser; no install, account or local file is required.',
+      heroNote: 'Source descriptions, Q/H, quantity, product and P/N mapping. Original text is preserved; English mode shows its translation.',
+      rowsWord: 'rows', installWord: 'install',
+      badgeSource: 'source-grounded', badgePrice: 'no invented price',
+      filesTitle: 'Files used in this demo',
+      filesHint: 'Download and inspect them; source files are never modified.',
+      fileInputMeta: 'Customer input · 5 rows',
+      fileOutputMeta: 'Offer output · 5 rows',
+      downloadShort: 'Download',
+      step1: 'Read', step1d: 'Read Excel/PDF rows and units.',
+      step2: 'Understand', step2d: 'Extract Q/H, quantity and section context.',
+      step3: 'Ground', step3d: 'Bind every value to its source row.',
+      step4: 'Create offer', step4d: 'Prepare product, P/N and output rows.',
+      inputTitle: '1 · Customer input', outputTitle: '2 · Offer lines',
+      inputTag: 'excelinput.xlsx · 5 rows', outputTag: 'exceloutput.xlsx · 5 rows',
+      thSource: 'Source', thDesc: 'Description', thUnit: 'Unit', thQty: 'Qty', thProduct: 'Product', thEvidence: 'Evidence',
+      run: 'Run analysis', reset: 'Reset', ready: 'Ready.',
+      running: 'Reading, extracting Q/H and grounding against the source…',
+      done: 'Done: 5 lines matched to source rows.',
+      emptyTitle: 'Not run yet', emptyText: 'Click “Run analysis” to see Q/H, product and P/N mapping.',
+      downloadInput: 'Download input file', downloadOutput: 'Download output file',
+      source: 'source', row: 'row',
+      note1t: 'Traceable evidence', note1d: 'Every line shows the source row it came from. A value absent from the source is not accepted.',
+      note2t: 'No invented price', note2d: 'This demo shows product and P/N; price comes from the catalog only. AI never generates price.',
+      note3t: 'Turkish / English', note3d: 'English mode translates descriptions for display. The original Turkish text is preserved and appears when you hover the “TR” tag.',
+      footer: 'This is a real 5-row extract from excelinput.xlsx and exceloutput.xlsx. The full application runs as a Windows desktop app.',
+      footer2: 'Source files are never modified.',
+      guided: 'This is a real sample extract turned into a guided demo; it does not run the Java server.'
+    }
+  };
+  const initialLang = new URLSearchParams(location.search).get('lang');
+  let lang = String(initialLang || 'tr').toLowerCase() === 'en' ? 'en' : 'tr';
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (dict[lang][key]) el.innerHTML = dict[lang][key];
+    });
+    $('#btn-tr').classList.toggle('active', lang==='tr');
+    $('#btn-en').classList.toggle('active', lang==='en');
+    $('#btn-tr').setAttribute('aria-pressed', String(lang==='tr'));
+    $('#btn-en').setAttribute('aria-pressed', String(lang==='en'));
+    renderInput();
+    if (!$('#outputWrap').hidden) renderOutput();
+    else $('#outputEmpty').innerHTML = `<strong>${esc(dict[lang].emptyTitle)}</strong><span>${esc(dict[lang].emptyText)}</span>`;
+    $('#status').textContent = $('#outputWrap').hidden ? dict[lang].ready : dict[lang].done;
+  }
+  function renderInput() {
+    $('#inputRows').innerHTML = DATA.input.map((r, i) => {
+      const text = lang === 'en' ? (r.descriptionEn || r.description) : r.description;
+      const unit = lang === 'en' ? (r.unitEn || r.unit) : r.unit;
+      const tag = lang === 'en' ? ` <span class="orig" title="${esc(r.description)}">TR</span>` : '';
+      return `
+      <tr><td>${i+1}</td><td class="src">${esc(dict[lang].source)} ${esc(r.sourceRow)}</td><td class="desc">${esc(text)}${tag}</td><td>${esc(unit)}</td><td class="q">${esc(r.quantity)}</td></tr>
+    `;
+    }).join('');
+  }
+  function renderOutput() {
+    $('#outputRows').innerHTML = DATA.output.map((r, i) => {
+      const text = lang === 'en' ? (r.descriptionEn || r.description) : r.description;
+      const tag = lang === 'en' ? ` <span class="orig" title="${esc(r.description)}">TR</span>` : '';
+      return `
+      <tr><td>${i+1}</td><td class="desc"><div class="product">${esc(r.productName)}</div><div class="tiny">${esc(text)}${tag}</div></td><td class="pn">${esc(r.productNumber)}</td><td class="q">${esc(r.flow)} <span class="src">m³/h</span> · ${esc(r.head)} <span class="src">mSS</span></td><td class="q">${esc(r.quantity)}</td><td class="src">${esc(dict[lang].source)} ${esc(r.sourceRow)}</td></tr>
+    `;
+    }).join('');
+  }
+  async function run() {
+    const btn = $('#runBtn');
+    btn.disabled = true;
+    $('#outputEmpty').hidden = false;
+    $('#outputWrap').hidden = true;
+    $('#outputEmpty').innerHTML = `<strong>${esc(dict[lang].running)}</strong><span></span>`;
+    $('#status').textContent = dict[lang].running;
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('done','active'));
+    for (let i=1;i<=4;i++) {
+      const step = document.querySelector(`[data-step="${i}"]`);
+      step.classList.add('active');
+      await new Promise(r => setTimeout(r, 260));
+      step.classList.remove('active'); step.classList.add('done');
+    }
+    renderOutput();
+    $('#outputEmpty').hidden = true;
+    $('#outputWrap').hidden = false;
+    $('#status').textContent = dict[lang].done;
+    btn.disabled = false;
+  }
+  $('#runBtn').addEventListener('click', run);
+  $('#resetBtn').addEventListener('click', () => {
+    $('#outputWrap').hidden = true;
+    $('#outputEmpty').hidden = false;
+    $('#outputEmpty').innerHTML = `<strong>${esc(dict[lang].emptyTitle)}</strong><span>${esc(dict[lang].emptyText)}</span>`;
+    $('#status').textContent = dict[lang].ready;
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('done','active'));
+  });
+  $('#btn-tr').addEventListener('click', () => { lang='tr'; applyLang(); });
+  $('#btn-en').addEventListener('click', () => { lang='en'; applyLang(); });
+  applyLang();
+</script>
+</body>
+</html>
